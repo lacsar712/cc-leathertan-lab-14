@@ -16,6 +16,16 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="dye-lineage-card">
+      <div class="card-head">
+        <h2>染色加脂 · 正式鼓读集合 <span class="seal-badge">正式封存徽</span> <span class="seal-code" id="dye-seal-code"></span></h2>
+        <button type="button" id="btn-formal-refresh">刷新正式鼓</button>
+      </div>
+      <p class="seal-note">染色加脂只绑铬鞣正式定档血缘；候选来自转鼓核签榜正式读集合 <b>/api/drums/formal-drums</b>。<b>不预绑试酸槽</b>：试酸候补坞队列/影子与 ACID-COACH-07 教练槽一律不进本页候选。</p>
+      <div id="dye-formal-list" class="lt14-grid"><p class="muted">加载正式鼓选项…</p></div>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
@@ -24,12 +34,17 @@
       <h2>本工序写入</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>dye_no<input name="dye_no" type="text" required /></label>
-        <label>drum_no<input name="drum_no" type="text" required /></label>
+        <label>drum_no（只列铬鞣正式定档）
+          <select name="drum_no" id="drum-options" required>
+            <option value="DRUM-07">DRUM-07 · 定档七号鼓（正式封存）</option>
+          </select>
+        </label>
         <label>fat_pct<input name="fat_pct" type="number" required /></label>
         <label>status<input name="status" type="text" required /></label>
         <label>note<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
+        <button type="submit" data-write-only>提交写入（强校验铬鞣定档血缘）</button>
       </form>
+      <p class="seal-note">提交 ACID-COACH-07 等试酸槽引用将被拒绑（LT14-DYE-04，HTTP 400），拒码写回转鼓工单卡。</p>
     </section>
     <section class="card">
       <h2>工序汇总</h2>

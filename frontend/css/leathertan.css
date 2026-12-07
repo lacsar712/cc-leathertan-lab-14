@@ -32,3 +32,27 @@ body:not(.login-shell){display:grid;grid-template-columns:220px 1fr}
 .side a.active,.side a:hover{background:rgba(143,191,122,.15);color:var(--accent)}
 .brand{display:block;font-weight:700;color:var(--accent);margin-bottom:12px}
 
+/* ===== lt14 鞣革线 · 三榜同徽 / 拒码工单卡 / 对账 ===== */
+.seal-badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--accent);
+  color:#1a120c;background:linear-gradient(135deg,#ecd39a,#c9a55a);font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.seal-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--accent);word-break:break-all}
+.reject-code{display:inline-block;padding:2px 8px;border-radius:6px;background:#5a2a2a;color:#ffb4a8;
+  border:1px solid #a85a4a;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;white-space:nowrap}
+.lane-tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px dashed #d08a5a;color:#e0a878;font-size:12px;white-space:nowrap}
+.seal-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.lt14-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lt14-row{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#00000022}
+.lt14-row h3{margin:0 0 6px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lt14-kv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;margin:3px 0}
+.seal-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+.check-line{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.check-line:last-child{border-bottom:none}
+.check-ok{color:#9fce8a;font-weight:700}
+.check-bad{color:#ff9c8a;font-weight:700}
+.event-list{list-style:none;margin:8px 0 0;padding:0;max-height:240px;overflow:auto}
+.event-list li{font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line);line-height:1.5}
+.dock-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.btn-mini{padding:4px 10px;font-size:12px;border-radius:7px;font-weight:600}
+.chain-ok{color:#9fce8a;font-weight:700}
+.chain-bad{color:#ff9c8a;font-weight:700}
+

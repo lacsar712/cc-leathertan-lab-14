@@ -16,6 +16,25 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="seal-board">
+      <div class="card-head">
+        <h2>转鼓核签榜 <span class="seal-badge" id="seal-badge-top">正式封存徽</span> <span class="seal-code" id="seal-code-top"></span></h2>
+        <button type="button" id="btn-seal-refresh">刷新核签榜</button>
+      </div>
+      <p class="seal-note" id="seal-boundary">核签榜只读 tan_drum × drum_designation 定档册；刻意不联试酸候补坞队列/影子——定档铬鼓与试酸意图禁止混读。定档七号鼓 DRUM-07 已挂出厂签 CERT-LT14-07，定档锁不解封。</p>
+      <div id="seal-board-body" class="lt14-grid"><p class="muted">加载核签榜…</p></div>
+      <h3 style="margin:16px 0 4px">拒码写回 · 转鼓工单卡事件流</h3>
+      <ul id="card-event-list" class="event-list"><li class="muted">加载中…</li></ul>
+      <form id="wish-form" class="grid-form" data-write-only style="margin-top:16px">
+        <label>定档鼓编号<input name="drum_no" type="text" value="DRUM-07" required /></label>
+        <label>工单/工单号<input name="work_order" type="text" value="WO-LT14-DETAIL-07" /></label>
+        <label>回改原因<input name="reason" type="text" value="工单详情触发回试酸" /></label>
+        <button type="submit" data-write-only>发起回试酸心愿（落候补坞·主档零改）</button>
+      </form>
+      <p class="seal-note">工单详情触发回试酸时：心愿走乙路「试酸候补坞队列 + 影子草稿」，转鼓正式主档零改；直接拨主档状态倒回试酸由甲路门闩同事务拒写（拒码 LT14-LOCK-01）；两名工艺抢回单飞，恰好一路受理、至多一路被拒（LT14-GRAB-02）。</p>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>

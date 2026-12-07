@@ -5,6 +5,85 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.lt14_contract import (
+    CODE_LINEAGE,
+    SEAL_BADGE,
+    SEAL_CODE,
+    SEAL_SURFACE,
+    Lt14Error,
+)
+
+
+def _resolve_formal_lineage(drum_no: str, actor: str, *, table: str = "neutral_retan",
+                            code: str = CODE_LINEAGE) -> dict[str, str | None]:
+    """中和/染色写口的血缘门闩：只认铬鞣正式定档读集合。
+
+    - 命中封存定档册（locked=1）→ 落铬鞣定档血缘 + 封存徽码；
+    - 命中试酸教练槽/试酸态主档/影子或队列编号 → 渗酸拒绝并把拒码写回工单卡；
+    - 其余普通历史鼓（定档册尚未建立的基线数据）保持骨架兼容，血缘留空。
+    """
+    from services import drums_svc
+
+    ref = str(drum_no or "").strip()
+    desig = drums_svc.get_designation(ref)
+    if desig and int(desig.get("locked") or 0) == 1:
+        return {"lineage": "铬鞣定档", "seal_code": desig.get("seal_code") or SEAL_CODE}
+
+    rogue_drum = drums_svc.get_by_drum_no(ref)
+    is_acid_ref = (
+        ref.startswith(("TAS-", "TAQ-", "ACID-", "SHADOW-"))
+        or (rogue_drum is not None and str(rogue_drum.get("status")) == "试酸")
+    )
+    if is_acid_ref:
+        message = (
+            f"中和挂靠读集合只认铬鞣正式定档；{ref} 属试酸教练槽/试酸影子意图，"
+            f"挂靠将渗酸假绿，拒（拒码 {code}）"
+        )
+        drums_svc.record_reject(
+            ref, code, message, actor, kind="LINEAGE_REJECT",
+            drum_id=int(rogue_drum["id"]) if rogue_drum else None,
+        )
+        audit(table, 0, "lineage_reject", f"{code} {message}", actor)
+        raise Lt14Error(message, code=code, http_status=400, payload={"drum_no": ref})
+    return {"lineage": None, "seal_code": None}
+
+
+def dock_strip() -> dict[str, Any]:
+    """中和挂靠条（依赖屏）：候选只来自转鼓定档册正式读集合。
+
+    不读取试酸候补坞队列/影子，从读路径上杜绝“误标试酸鼓可渗酸假绿”。
+    """
+    from services import drums_svc
+
+    rows = []
+    for d in drums_svc.formal_chrome_drums():
+        rows.append(
+            {
+                "drum_no": d["drum_no"],
+                "drum_label": d["drum_label"],
+                "bloodline": "铬鞣定档",
+                "badge": SEAL_BADGE,
+                "seal_code": d["seal_code"],
+                "seal_state": "正式封存",
+                "cert_no": d.get("cert_no"),
+                "master_status": d.get("master_status"),
+                "consistent": d.get("consistent"),
+                "bindable": True,
+                "acid_seepage": False,
+                "lineage": d["lineage"],
+            }
+        )
+    return {
+        "surface": "中和挂靠条",
+        "title": "中和复鞣挂靠条 · 只认铬鞣正式档",
+        "surface_seal": dict(SEAL_SURFACE),
+        "seal_code": SEAL_CODE,
+        "rows": rows,
+        "read_set": "drum_designation(locked=1, bloodline=铬鞣, designation=定档)",
+        "excluded": ["试酸候补坞队列", "试酸影子草稿", "试酸教练槽", "未封存鼓"],
+        "anti_seepage": "试酸意图与定档鼓禁止混读；挂靠条无渗酸候选",
+    }
+
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -36,7 +115,13 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
     data["actor"] = actor or data.get("actor") or "system"
-    cols = ['neut_no', 'drum_no', 'retan_pct', 'status', 'note', 'actor', 'created_at', 'updated_at']
+    lineage = _resolve_formal_lineage(
+        str(data.get("drum_no") or ""), actor, table="neutral_retan"
+    )
+    data["lineage"] = lineage["lineage"]
+    data["seal_code"] = lineage["seal_code"]
+    cols = ['neut_no', 'drum_no', 'retan_pct', 'status', 'note', 'actor',
+            'created_at', 'updated_at', 'lineage', 'seal_code']
     values = [data.get(c) for c in cols]
     ph = ", ".join("?" for _ in cols)
     with connect() as conn:

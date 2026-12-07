@@ -16,6 +16,30 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="cert-chain-card">
+      <div class="card-head">
+        <h2>出厂鞣制签 · 签发链联读 <span class="seal-badge">正式封存徽</span></h2>
+        <div class="row" style="display:flex;gap:8px;align-items:center">
+          <input id="chain-drum" value="DRUM-07" style="min-width:160px" />
+          <button type="button" id="btn-chain">查签发链</button>
+        </div>
+      </div>
+      <div id="cert-chain-out" class="muted">输入定档鼓编号联查：签 → 鼓 → 定档册血缘必须一致指向铬鞣正式封存档。</div>
+    </section>
+
+    <section class="card" id="audit-reconcile-card">
+      <div class="card-head">
+        <h2>审计汇编 · 跨表账实对账</h2>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="btn-reconcile">运行对账</button>
+          <button type="button" id="btn-audit">刷新审计流</button>
+        </div>
+      </div>
+      <div id="reconcile-box" class="muted">尚未运行对账。</div>
+      <pre id="audit-box" class="mono" style="max-height:280px;overflow:auto;margin-top:10px">点击“刷新审计流”加载 audit_log 汇编…</pre>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>

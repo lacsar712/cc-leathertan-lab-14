@@ -51,7 +51,60 @@ def triage() -> dict[str, Any]:
     return {"count": len(items), "items": items}
 
 
+def lt14_surface_bundle() -> dict[str, Any]:
+    """lt14 三红分服务的总闸聚合：转鼓核签榜 / 试酸候补坞 / 中和挂靠条同挂正式封存徽。
+
+    只做聚合与一致性核对，不替代各服务自己的读集合与写门闩。
+    """
+    from services import audit_svc, drums_svc, neuts_svc, trial_dock_svc
+    from services.lt14_contract import SEAL_CODE
+
+    drum_board = drums_svc.seal_board()
+    acid_dock = trial_dock_svc.dock_board()
+    neut_strip = neuts_svc.dock_strip()
+    codes = {
+        drum_board["surface_seal"]["seal_code"],
+        acid_dock["surface_seal"]["seal_code"],
+        neut_strip["surface_seal"]["seal_code"],
+    }
+    drum07 = next((r for r in drum_board["formal"] if r["drum_no"] == "DRUM-07"), None)
+    seal_consistent = (
+        codes == {SEAL_CODE}
+        and drum07 is not None
+        and drum07.get("badge") == "正式封存徽"
+        and all(r.get("acid_seepage") is False for r in neut_strip["rows"])
+    )
+    return {
+        "surface_seal": drum_board["surface_seal"],
+        "seal_code": SEAL_CODE,
+        "seal_consistent": seal_consistent,
+        "drum_board": {
+            "surface": drum_board["surface"],
+            "surface_seal": drum_board["surface_seal"],
+            "formal_count": len(drum_board["formal"]),
+            "rows": drum_board["rows"],
+            "card_events": drum_board.get("card_events", []),
+        },
+        "acid_dock": {
+            "surface": acid_dock["surface"],
+            "surface_seal": acid_dock["surface_seal"],
+            "active_count": acid_dock["active_count"],
+            "queue": acid_dock["queue"],
+            "shadows": acid_dock["shadows"],
+            "read_boundary": acid_dock["read_boundary"],
+        },
+        "neut_strip": neut_strip,
+        "reconcile": audit_svc.reconcile(),
+    }
+
+
 def board() -> dict[str, Any]:
     t = triage()
     from services.rules import rules_bundle
-    return {"title": '皮革鞣制台', "triage": t, "chain": '生皮点收 → 浸灰脱毛 → 软化浸酸 → 鞣制转鼓 → 中和复鞣 → 染色加脂 → 干燥定型 → 出厂鞣制签', "rules": rules_bundle()}
+    return {
+        "title": '皮革鞣制台',
+        "triage": t,
+        "chain": '生皮点收 → 浸灰脱毛 → 软化浸酸 → 鞣制转鼓 → 中和复鞣 → 染色加脂 → 干燥定型 → 出厂鞣制签',
+        "rules": rules_bundle(),
+        "lt14": lt14_surface_bundle(),
+    }

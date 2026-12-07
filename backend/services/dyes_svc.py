@@ -5,6 +5,35 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.lt14_contract import CODE_DYE, SEAL_CODE, Lt14Error
+
+
+def _resolve_dye_lineage(drum_no: str, actor: str) -> dict[str, str | None]:
+    """染色加脂血缘门闩：只绑铬鞣正式定档；绝不预绑试酸候补坞/教练槽。"""
+    from services import drums_svc
+
+    ref = str(drum_no or "").strip()
+    desig = drums_svc.get_designation(ref)
+    if desig and int(desig.get("locked") or 0) == 1:
+        return {"lineage": "铬鞣定档", "seal_code": desig.get("seal_code") or SEAL_CODE}
+    rogue_drum = drums_svc.get_by_drum_no(ref)
+    is_acid_ref = (
+        ref.startswith(("TAS-", "TAQ-", "ACID-", "SHADOW-"))
+        or (rogue_drum is not None and str(rogue_drum.get("status")) == "试酸")
+    )
+    if is_acid_ref:
+        message = (
+            f"染色加脂只绑铬鞣正式定档，不预绑试酸槽；{ref} 为试酸教练槽/影子意图，"
+            f"拒绑（拒码 {CODE_DYE}）"
+        )
+        drums_svc.record_reject(
+            ref, CODE_DYE, message, actor, kind="LINEAGE_REJECT",
+            drum_id=int(rogue_drum["id"]) if rogue_drum else None,
+        )
+        audit("dye_fatliquor", 0, "lineage_reject", f"{CODE_DYE} {message}", actor)
+        raise Lt14Error(message, code=CODE_DYE, http_status=400, payload={"drum_no": ref})
+    return {"lineage": None, "seal_code": None}
+
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -36,7 +65,11 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
     data["actor"] = actor or data.get("actor") or "system"
-    cols = ['dye_no', 'drum_no', 'fat_pct', 'status', 'note', 'actor', 'created_at', 'updated_at']
+    lineage = _resolve_dye_lineage(str(data.get("drum_no") or ""), actor)
+    data["lineage"] = lineage["lineage"]
+    data["seal_code"] = lineage["seal_code"]
+    cols = ['dye_no', 'drum_no', 'fat_pct', 'status', 'note', 'actor',
+            'created_at', 'updated_at', 'lineage', 'seal_code']
     values = [data.get(c) for c in cols]
     ph = ", ".join("?" for _ in cols)
     with connect() as conn:

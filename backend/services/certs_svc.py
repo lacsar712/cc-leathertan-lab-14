@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.lt14_contract import SEAL_CODE
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -17,6 +18,43 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     with connect() as conn:
         r = conn.execute("SELECT * FROM tan_cert WHERE id=?", (item_id,)).fetchone()
     return dict(r) if r else None
+
+
+def issuance_chain(drum_no: str) -> dict[str, Any]:
+    """出厂鞣制签签发链联读：签 → 鼓 → 定档册血缘必须一致指向铬鞣正式封存档。"""
+    from services import drums_svc
+
+    ref = str(drum_no or "").strip()
+    desig = drums_svc.get_designation(ref)
+    with connect() as conn:
+        cert = conn.execute(
+            "SELECT * FROM tan_cert WHERE drum_no=? ORDER BY id DESC LIMIT 1", (ref,)
+        ).fetchone()
+        drum = conn.execute(
+            "SELECT * FROM tan_drum WHERE drum_no=? ORDER BY id DESC LIMIT 1", (ref,)
+        ).fetchone()
+    cert_d = dict(cert) if cert else None
+    drum_d = dict(drum) if drum else None
+    chain_ok = bool(
+        desig
+        and int(desig.get("locked") or 0) == 1
+        and desig.get("seal_code") == SEAL_CODE
+        and cert_d
+        and cert_d.get("drum_no") == ref
+        and str(cert_d.get("status")) == "已签发"
+    )
+    return {
+        "surface": "出厂鞣制签",
+        "drum_no": ref,
+        "bloodline": (desig or {}).get("bloodline"),
+        "designation": (desig or {}).get("designation"),
+        "seal_code": (desig or {}).get("seal_code"),
+        "cert_no": cert_d["cert_no"] if cert_d else None,
+        "cert_status": cert_d["status"] if cert_d else None,
+        "drum_status": drum_d["status"] if drum_d else None,
+        "chain_ok": chain_ok,
+        "note": "签发链只认铬鞣定档血缘；鼓面被拨试酸不改签链，且主档写口已拒",
+    }
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
