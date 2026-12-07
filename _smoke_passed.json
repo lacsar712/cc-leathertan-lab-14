@@ -1,0 +1,12 @@
+{
+  "label": "leathertan-14",
+  "port": 14613,
+  "login_url": "http://127.0.0.1:14613/login",
+  "http_status": 200,
+  "checks": [
+    "含登录相关文案",
+    "含密码表单线索"
+  ],
+  "passed": true,
+  "checked_at": "2026-12-07T16:11:54+08:00"
+}
